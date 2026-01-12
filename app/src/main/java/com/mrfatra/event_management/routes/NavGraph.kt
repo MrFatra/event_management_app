@@ -11,6 +11,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.mrfatra.event_management.screens.AuthScreen
 import com.mrfatra.event_management.screens.EventDetailScreen
 import com.mrfatra.event_management.screens.ExploreScreen
 import com.mrfatra.event_management.screens.HomeScreen
@@ -18,10 +19,13 @@ import com.mrfatra.event_management.screens.TicketScreen
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun AppNavGraph(navController: NavHostController, modifier: Modifier = Modifier) {
+fun AppNavGraph(
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+    startDestination: String) {
     NavHost(
         navController = navController,
-        startDestination = Route.HOME,
+        startDestination = startDestination,
         modifier = modifier
     ) {
         composable(
@@ -104,6 +108,24 @@ fun AppNavGraph(navController: NavHostController, modifier: Modifier = Modifier)
             }
         ) {
             TicketScreen(navController)
+        }
+
+        composable(
+            Route.LOGIN,
+            enterTransition = {
+                slideIntoContainer(
+                    AnimatedContentTransitionScope.SlideDirection.Left,
+                    animationSpec = tween(500)
+                )
+            },
+            popExitTransition = {
+                slideOutOfContainer(
+                    AnimatedContentTransitionScope.SlideDirection.Right,
+                    animationSpec = tween(500)
+                )
+            }
+        ) {
+            AuthScreen(navController)
         }
     }
 }

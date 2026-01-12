@@ -1,0 +1,51 @@
+package com.mrfatra.event_management.repositories
+
+import android.content.Context
+import com.mrfatra.event_management.models.event.EventListResponse
+import com.mrfatra.event_management.networks.RetrofitClient
+import com.mrfatra.event_management.utils.EventFilter
+import com.mrfatra.event_management.utils.Resource
+
+class EventRepository(context: Context) {
+
+    private val apiService = RetrofitClient(context).apiService
+
+    suspend fun getEvents(): Resource<EventListResponse> {
+        return try {
+            val response = apiService.getEvents()
+
+            if (response.isSuccessful) {
+                val body = response.body()
+
+                if (body != null && body.success) {
+                    Resource.Success(body.data)
+                } else {
+                    Resource.Error(body?.message ?: "Something went wrong")
+                }
+            } else {
+                Resource.Error(response.message())
+            }
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Something went wrong")
+        }
+    }
+
+    suspend fun getEventsByQuery(eventType: EventFilter): Resource<EventListResponse> {
+        return try {
+            val response = apiService.getEventsByQuery(eventType.apiValue)
+            if (response.isSuccessful) {
+                val body = response.body()
+
+                if (body != null && body.success) {
+                    Resource.Success(body.data)
+                } else {
+                    Resource.Error(body?.message ?: "Something went wrong")
+                }
+            } else {
+                Resource.Error(response.message())
+            }
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Something went wrong")
+        }
+    }
+}

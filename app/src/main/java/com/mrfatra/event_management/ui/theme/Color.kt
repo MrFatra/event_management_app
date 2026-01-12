@@ -28,8 +28,6 @@ val border = Color(0xFFCBD5E1)
 
 val text = Color(0xFF1E293B)
 
-val formBackground = Color(0xFFFAFAFA)
-
 val textForeground = Color(0xFF808080)
 
 

@@ -1,5 +1,7 @@
 package com.mrfatra.event_management.components
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.mrfatra.event_management.R
+import com.mrfatra.event_management.components.core.BaseText
 import com.mrfatra.event_management.components.core.TextHead
 import com.mrfatra.event_management.components.core.TextSmall
 import com.mrfatra.event_management.ui.theme.Dimens
@@ -20,9 +23,12 @@ import com.mrfatra.event_management.ui.theme.secondary
 import com.mrfatra.event_management.ui.theme.surface
 import com.mrfatra.event_management.ui.theme.tertiary
 import com.mrfatra.event_management.utils.EventFilter
+import com.mrfatra.event_management.utils.dateFormat
+import com.mrfatra.event_management.utils.timeFormat
 
 data class HeroEventProps(
     val title: String,
+    val description: String?,
     val type: EventFilter,
     val location: String,
     val date: String,
@@ -30,6 +36,7 @@ data class HeroEventProps(
     val onClick: () -> Unit
 )
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HeroEvent(
     event: HeroEventProps,
@@ -66,16 +73,17 @@ fun HeroEvent(
                     .align(Alignment.BottomStart)
             ) {
                 TextHead(event.title, color = surface)
+                BaseText(event.description ?: "", color = tertiary)
 
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.S5)) {
                     IconWithLabel(event.location, R.drawable.ic_location, color = tertiary)
 
-                    IconWithLabel(event.date, R.drawable.ic_calendar, color = tertiary)
+                    IconWithLabel(dateFormat(event.date), R.drawable.ic_calendar, color = tertiary)
 
-                    IconWithLabel(event.time, R.drawable.ic_clock, color = tertiary)
+                    IconWithLabel(timeFormat(event.time), R.drawable.ic_clock, color = tertiary)
                 }
 
-                PrimaryButton("Daftar", onClick = event.onClick, modifier = Modifier.width(Dimens.buttonWidth))
+                PrimaryButton(text = "Daftar", onClick = event.onClick, modifier = Modifier.width(Dimens.buttonWidth))
             }
         }
     }

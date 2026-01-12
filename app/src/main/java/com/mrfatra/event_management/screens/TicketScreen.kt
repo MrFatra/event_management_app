@@ -94,14 +94,7 @@ fun TicketScreen(navController: NavController) {
 
 //            LIST OF CARDS
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.S20)) {
-                    CardX()
-                    CardX()
-                    CardX()
-                    CardX()
-                    CardX()
-                    CardX()
-                    CardX()
-                    CardX()
+//                    CardX()
                 }
             }
         }

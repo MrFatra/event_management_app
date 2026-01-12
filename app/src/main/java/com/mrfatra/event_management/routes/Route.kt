@@ -7,4 +7,6 @@ object Route {
     const val PROFILE = "profil"
     const val EVENT_DETAIL = "detail_event/"
     const val EVENT_DETAIL_WITH_ID = "detail_event/{id}"
+    const val LOGIN = "login"
+    const val REGISTER = "daftar"
 }

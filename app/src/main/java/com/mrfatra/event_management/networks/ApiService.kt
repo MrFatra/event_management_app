@@ -1,0 +1,31 @@
+package com.mrfatra.event_management.networks
+
+import com.mrfatra.event_management.models.BaseResponse
+import com.mrfatra.event_management.models.User
+import com.mrfatra.event_management.models.event.EventListResponse
+import com.mrfatra.event_management.models.login.LoginRequest
+import com.mrfatra.event_management.models.login.LoginResponse
+import com.mrfatra.event_management.models.register.RegisterRequest
+import com.mrfatra.event_management.models.register.RegisterResponse
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.Query
+
+interface ApiService {
+    @GET("events")
+    suspend fun getEvents(): Response<BaseResponse<EventListResponse>>
+
+    @GET("events")
+    suspend fun getEventsByQuery(@Query("event_type") eventType: String): Response<BaseResponse<EventListResponse>>
+
+    @POST("auth/login")
+    suspend fun login(@Body request: LoginRequest): Response<BaseResponse<LoginResponse>>
+
+    @POST("auth/register")
+    suspend fun register(@Body request: RegisterRequest): Response<BaseResponse<RegisterResponse>>
+
+    @POST("auth/logout")
+    suspend fun logout(): Response<BaseResponse<User>>
+}

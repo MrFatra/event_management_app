@@ -2,9 +2,9 @@ package com.mrfatra.event_management.utils
 
 enum class EventFilter(
     val label: String,
-    val apiValue: String?,
+    val apiValue: String,
 ) {
-    ALL("Semua", null),
+    ALL("Semua", ""),
     WORKSHOP("Workshop", "workshop"),
     SEMINAR("Seminar", "seminar"),
     WEBINAR("Webinar", "webinar");
