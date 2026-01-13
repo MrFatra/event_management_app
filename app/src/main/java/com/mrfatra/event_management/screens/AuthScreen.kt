@@ -1,7 +1,5 @@
 package com.mrfatra.event_management.screens
 
-import android.widget.Toast
-import androidx.activity.result.launch
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.core.tween
@@ -10,6 +8,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.with
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -21,10 +20,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardElevation
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -54,10 +54,10 @@ import com.mrfatra.event_management.models.login.LoginRequest
 import com.mrfatra.event_management.models.register.RegisterRequest
 import com.mrfatra.event_management.presentations.AuthViewModel
 import com.mrfatra.event_management.routes.Route
-import com.mrfatra.event_management.ui.theme.Dimens
-import com.mrfatra.event_management.ui.theme.border
-import com.mrfatra.event_management.ui.theme.primary
-import com.mrfatra.event_management.ui.theme.surface
+import com.mrfatra.event_management.ui.themes.Dimens
+import com.mrfatra.event_management.ui.themes.border
+import com.mrfatra.event_management.ui.themes.primary
+import com.mrfatra.event_management.ui.themes.surface
 import com.mrfatra.event_management.utils.Resource
 import kotlinx.coroutines.launch
 
@@ -383,8 +383,15 @@ fun AuthScreen(
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 16.dp)
+                .align(Alignment.TopCenter)
+                .padding(top = 16.dp),
+            snackbar = { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = surface,
+                    contentColor = primary,
+                )
+            }
         )
     }
 }

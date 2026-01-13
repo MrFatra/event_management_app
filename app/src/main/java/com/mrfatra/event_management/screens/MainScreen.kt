@@ -5,7 +5,6 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -23,7 +22,7 @@ import com.mrfatra.event_management.components.AuthMiddleware
 import com.mrfatra.event_management.components.BottomNavigationBar
 import com.mrfatra.event_management.routes.AppNavGraph
 import com.mrfatra.event_management.routes.Route
-import com.mrfatra.event_management.store.TokenDataStore
+import com.mrfatra.event_management.stores.TokenDataStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 

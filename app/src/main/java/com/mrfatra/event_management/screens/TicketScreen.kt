@@ -24,11 +24,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.mrfatra.event_management.R
-import com.mrfatra.event_management.components.CardX
 import com.mrfatra.event_management.components.ChipColors
 import com.mrfatra.event_management.components.FilterChip
 import com.mrfatra.event_management.components.core.TextHead
-import com.mrfatra.event_management.ui.theme.Dimens
+import com.mrfatra.event_management.ui.themes.Dimens
 import com.mrfatra.event_management.utils.RegistrationFilter
 
 @Composable

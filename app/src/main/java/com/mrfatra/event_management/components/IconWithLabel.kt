@@ -11,8 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import com.mrfatra.event_management.components.core.BaseText
-import com.mrfatra.event_management.ui.theme.Dimens
-import com.mrfatra.event_management.ui.theme.textForeground
+import com.mrfatra.event_management.ui.themes.Dimens
+import com.mrfatra.event_management.ui.themes.textForeground
 
 @Composable
 fun IconWithLabel(label: String, icon: Int, color: Color = textForeground) {

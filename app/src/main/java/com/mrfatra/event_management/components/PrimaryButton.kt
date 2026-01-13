@@ -14,11 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.mrfatra.event_management.ui.theme.Dimens
-import com.mrfatra.event_management.ui.theme.buttonText
-import com.mrfatra.event_management.ui.theme.instrumentSansBase
-import com.mrfatra.event_management.ui.theme.surface
-import com.mrfatra.event_management.ui.theme.warning500
+import com.mrfatra.event_management.ui.themes.Dimens
+import com.mrfatra.event_management.ui.themes.buttonText
+import com.mrfatra.event_management.ui.themes.instrumentSansBase
+import com.mrfatra.event_management.ui.themes.surface
+import com.mrfatra.event_management.ui.themes.warning500
 
 @Composable
 fun PrimaryButton(
@@ -28,17 +28,18 @@ fun PrimaryButton(
     color: Color = warning500,
     textColor: Color = buttonText,
     isLoading: Boolean = false,
+    enabled: Boolean = true,
 ) {
     Button(
         onClick = onClick,
-        enabled = !isLoading,
+        enabled = !isLoading && enabled,
         modifier = modifier.padding(vertical = Dimens.S3),
         shape = RoundedCornerShape(999.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = color,
-            disabledContainerColor = color.copy(alpha = 0.7f),
             contentColor = textColor,
-            disabledContentColor = textColor
+            disabledContainerColor = color.copy(alpha = 0.5f),
+            disabledContentColor = textColor.copy(alpha = .5f)
         )
     ) {
         Box(

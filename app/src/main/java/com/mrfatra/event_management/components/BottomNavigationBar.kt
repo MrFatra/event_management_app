@@ -15,11 +15,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.mrfatra.event_management.R
 import com.mrfatra.event_management.components.core.BaseText
 import com.mrfatra.event_management.routes.Route
-import com.mrfatra.event_management.ui.theme.Dimens
-import com.mrfatra.event_management.ui.theme.Event_ManagementTheme
-import com.mrfatra.event_management.ui.theme.primary
-import com.mrfatra.event_management.ui.theme.surface
-import com.mrfatra.event_management.ui.theme.text
+import com.mrfatra.event_management.ui.themes.Dimens
+import com.mrfatra.event_management.ui.themes.Event_ManagementTheme
+import com.mrfatra.event_management.ui.themes.primary
+import com.mrfatra.event_management.ui.themes.surface
+import com.mrfatra.event_management.ui.themes.text
 
 data class BottomNavItem(
     val title: String,

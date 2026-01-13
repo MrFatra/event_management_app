@@ -9,14 +9,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
-import com.mrfatra.event_management.ui.theme.instrumentSansBase
+import com.mrfatra.event_management.ui.themes.instrumentSansBase
 
 @Composable
 fun BaseText(
     text: String,
     modifier: Modifier = Modifier,
     fontSize: TextUnit = 10.sp,
-    color: Color = com.mrfatra.event_management.ui.theme.text,
+    color: Color = com.mrfatra.event_management.ui.themes.text,
     fontWeight: FontWeight = FontWeight.SemiBold,
     textAlign: TextAlign = TextAlign.Start,
     style: TextStyle = instrumentSansBase,

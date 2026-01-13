@@ -33,17 +33,16 @@ import com.mrfatra.event_management.components.CardX
 import com.mrfatra.event_management.components.FilterChip
 import com.mrfatra.event_management.components.HeaderUser
 import com.mrfatra.event_management.components.HeroEvent
-import com.mrfatra.event_management.components.HeroEventProps
 import com.mrfatra.event_management.components.core.BaseText
 import com.mrfatra.event_management.components.core.TextHead
 import com.mrfatra.event_management.models.User
 import com.mrfatra.event_management.presentations.AuthViewModel
 import com.mrfatra.event_management.routes.Route
-import com.mrfatra.event_management.ui.theme.Dimens
+import com.mrfatra.event_management.ui.themes.Dimens
 import com.mrfatra.event_management.utils.EventFilter
 import com.mrfatra.event_management.utils.Resource
 import com.mrfatra.event_management.presentations.EventViewModel
-import com.mrfatra.event_management.store.TokenDataStore
+import com.mrfatra.event_management.stores.TokenDataStore
 import kotlinx.coroutines.flow.first
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -106,6 +105,8 @@ fun HomeScreen(
             HeaderUser(
                 name = user?.name ?: "Guest",
                 loading = logoutState is Resource.Loading,
+                isLoggedIn = user != null,
+                navController = navController,
                 logoutAction = {
                     authViewModel.logout()
                 })
@@ -150,20 +151,17 @@ fun HomeScreen(
 
                 data.upcoming?.let { upcoming ->
                     Box(
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable() {
+                                navController.navigate(Route.EVENT_DETAIL + upcoming.id)
+                            }
                     ) {
                         HeroEvent(
-                            event = HeroEventProps(
-                                type = EventFilter.fromApi(upcoming.event_type),
-                                title = upcoming.title,
-                                location = upcoming.location ?: "Online",
-                                date = upcoming.start_date,
-                                time = upcoming.start_time,
-                                description = upcoming.description,
-                                onClick = {
-                                    navController.navigate(Route.EVENT_DETAIL + upcoming.id)
-                                }
-                            ),
+                            event = upcoming,
+                            onClick = {
+                                navController.navigate(Route.EVENT_DETAIL + upcoming.id)
+                            },
                             modifier = Modifier.align(Alignment.TopEnd)
                         )
                     }

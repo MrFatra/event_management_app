@@ -4,8 +4,6 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,12 +22,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.navigation.NavController
 import com.mrfatra.event_management.R
 import com.mrfatra.event_management.components.core.BaseTextSecondary
 import com.mrfatra.event_management.components.core.TextHead
-import com.mrfatra.event_management.ui.theme.Dimens
-import com.mrfatra.event_management.ui.theme.error100
-import com.mrfatra.event_management.ui.theme.error900
+import com.mrfatra.event_management.routes.Route
+import com.mrfatra.event_management.ui.themes.Dimens
+import com.mrfatra.event_management.ui.themes.error100
+import com.mrfatra.event_management.ui.themes.error900
+import com.mrfatra.event_management.ui.themes.primary
+import com.mrfatra.event_management.ui.themes.secondary
 import com.mrfatra.event_management.utils.getCurrentDate
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -38,6 +40,8 @@ fun HeaderUser(
     name: String,
     logoutAction: () -> Unit = {},
     loading: Boolean = false,
+    isLoggedIn: Boolean = false,
+    navController: NavController,
 ) {
     var shouldShowDialog by remember { mutableStateOf(false) }
 
@@ -71,15 +75,19 @@ fun HeaderUser(
             modifier = Modifier
                 .clip(RoundedCornerShape(Dimens.S10))
                 .clickable {
-                    shouldShowDialog = true
+                    if (isLoggedIn) {
+                        shouldShowDialog = true
+                    } else {
+                        navController.navigate(Route.LOGIN)
+                    }
                 }
-                .background(error100)
+                .background(if (isLoggedIn) error100 else secondary)
                 .padding(Dimens.S10),
         ) {
             Icon(
-                painter = painterResource(id = R.drawable.ic_logout),
-                contentDescription = "Logout",
-                tint = error900,
+                painter = painterResource(id = if (isLoggedIn) R.drawable.ic_logout else R.drawable.ic_login),
+                contentDescription = if (isLoggedIn) "Logout" else "Login",
+                tint = if (isLoggedIn) error900 else primary,
                 modifier = Modifier.size(Dimens.iconRegularSize)
             )
         }

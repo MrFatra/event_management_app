@@ -1,5 +1,8 @@
 package com.mrfatra.event_management.screens
 
+import android.content.Intent
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -17,9 +20,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,185 +35,418 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.mrfatra.event_management.R
+import com.mrfatra.event_management.components.ConfirmDialog
 import com.mrfatra.event_management.components.IconWithLabel
 import com.mrfatra.event_management.components.PrimaryButton
+import com.mrfatra.event_management.components.RatingDialog
+import com.mrfatra.event_management.components.core.BaseText
 import com.mrfatra.event_management.components.core.BaseTextSecondary
 import com.mrfatra.event_management.components.core.TextHead
 import com.mrfatra.event_management.components.core.TextSmall
-import com.mrfatra.event_management.ui.theme.Dimens
-import com.mrfatra.event_management.ui.theme.gradientBlue
-import com.mrfatra.event_management.ui.theme.secondary
-import com.mrfatra.event_management.ui.theme.success500
-import com.mrfatra.event_management.ui.theme.surface
-import com.mrfatra.event_management.ui.theme.warning100
-import com.mrfatra.event_management.ui.theme.warning500
+import com.mrfatra.event_management.models.rating.EventRatingRequest
+import com.mrfatra.event_management.presentations.EventViewModel
+import com.mrfatra.event_management.presentations.RatingViewModel
+import com.mrfatra.event_management.ui.themes.Dimens
+import com.mrfatra.event_management.ui.themes.error100
+import com.mrfatra.event_management.ui.themes.error500
+import com.mrfatra.event_management.ui.themes.gradientBlue
+import com.mrfatra.event_management.ui.themes.primary
+import com.mrfatra.event_management.ui.themes.secondary
+import com.mrfatra.event_management.ui.themes.success500
+import com.mrfatra.event_management.ui.themes.surface
+import com.mrfatra.event_management.ui.themes.warning100
+import com.mrfatra.event_management.ui.themes.warning500
+import com.mrfatra.event_management.utils.Resource
+import com.mrfatra.event_management.utils.dateFormat
+import com.mrfatra.event_management.utils.timeFormat
+import com.mrfatra.event_management.utils.titlecase
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun EventDetailScreen(
     id: String,
-    navController: NavController
+    navController: NavController,
+    eventViewModel: EventViewModel = viewModel(factory = EventViewModel.Factory),
+    ratingViewModel: RatingViewModel = viewModel(factory = RatingViewModel.Factory),
 ) {
+    val event by eventViewModel.event.collectAsState()
+
+    val registerState by eventViewModel.registerEvent.collectAsState()
+    val unregisterState by eventViewModel.unregisterEvent.collectAsState()
+
+    val ratingState by ratingViewModel.rating.collectAsState()
+
     val scrollState = rememberScrollState()
 
-    var favorite by remember { mutableStateOf(false) }
+    var showRatingDialog by remember { mutableStateOf(false) }
+    var showUnregisterDialog by remember { mutableStateOf(false) }
+    var showRegisterDialog by remember { mutableStateOf(false) }
+    var showSuccessRegisterDialog by remember { mutableStateOf(false) }
+    var showSuccessUnregisterDialog by remember { mutableStateOf(false) }
+    var showSuccessRatingDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(id) {
+        eventViewModel.loadEventById(id)
+    }
+
+    LaunchedEffect(registerState) {
+        if (registerState is Resource.Success) {
+            showSuccessRegisterDialog = true
+            eventViewModel.loadEventById(id)
+        }
+    }
+
+    LaunchedEffect(unregisterState) {
+        if (unregisterState is Resource.Success) {
+            showSuccessUnregisterDialog = true
+            eventViewModel.loadEventById(id)
+        }
+    }
+
+    LaunchedEffect(ratingState) {
+        if (ratingState is Resource.Success) {
+            showRatingDialog = false
+            eventViewModel.loadEventById(id)
+        }
+    }
+
+    if (showRatingDialog) {
+        RatingDialog(
+            loading = ratingState is Resource.Loading,
+            show = true,
+            onDismiss = { showRatingDialog = false },
+            onSubmit = { rating, comment ->
+                val request = EventRatingRequest(rating, comment)
+                ratingViewModel.rateEvent(id, request)
+                showSuccessRatingDialog = true
+            }
+        )
+    }
+
+    if (showUnregisterDialog) {
+        ConfirmDialog(
+            loading = unregisterState is Resource.Loading,
+            show = true,
+            title = "Batalkan Registrasi",
+            message = "Apakah Anda yakin ingin membatalkan registrasi dari event ini?",
+            dismissText = "Batal",
+            onDismiss = { showUnregisterDialog = false },
+            onConfirm = {
+//                TODO HANDLE UNREGISTER HERE
+                eventViewModel.unregisterToEvent(id)
+                showUnregisterDialog = false
+            },
+        )
+    }
+
+    if (showSuccessRatingDialog) {
+        ConfirmDialog(
+            show = true,
+            title = "Terima Kasih 😊",
+            message = "Terima kasih sudah meluangkan waktu untuk memberi penilaian.",
+            confirmText = "Tutup",
+            onConfirm = {
+                showSuccessRatingDialog = false
+            },
+            onDismiss = {},
+        )
+    }
+
+    if (showRegisterDialog) {
+        ConfirmDialog(
+            loading = registerState is Resource.Loading,
+            show = true,
+            title = "Konfirmasi",
+            message = "Apakah Anda yakin ingin mengikuti event ini?",
+            dismissText = "Batal",
+            onDismiss = { showRegisterDialog = false },
+            onConfirm = {
+//                TODO HANDLE REGISTER HERE
+                eventViewModel.registerToEvent(id)
+                showRegisterDialog = false
+            },
+        )
+    }
+
+    if (showSuccessRegisterDialog) {
+        ConfirmDialog(
+            show = true,
+            title = "Berhasil",
+            message = "Anda berhasil mendaftar ke event ini.",
+            confirmText = "Tutup",
+            onConfirm = {
+                showSuccessRegisterDialog = false
+            },
+            onDismiss = {},
+        )
+    }
+
+    if (showSuccessUnregisterDialog) {
+        ConfirmDialog(
+            show = true,
+            title = "Berhasil",
+            message = "Anda berhasil membatalkan registrasi dari event ini.",
+            confirmText = "Tutup",
+            onConfirm = {
+                showSuccessUnregisterDialog = false
+            },
+            onDismiss = {},
+        )
+    }
 
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scrollState)
-                .padding(bottom = 88.dp) // space for button
-        ) {
+        when (val resource = event) {
+            is Resource.Idle -> {}
+
+            is Resource.Loading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            is Resource.Error -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(Dimens.S20),
+                    contentAlignment = Alignment.Center
+                ) {
+                    BaseText(text = resource.message!!)
+                }
+            }
+
+            is Resource.Success -> {
+                val data = resource.data
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                        .padding(bottom = 88.dp) // space for button
+                ) {
 
 //            TOP
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(Dimens.S20),
-                contentAlignment = Alignment.Center
-            ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(Dimens.S20),
+                        contentAlignment = Alignment.Center
+                    ) {
 
-                Icon(
-                    painter = painterResource(R.drawable.ic_back),
-                    contentDescription = "Back",
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .size(24.dp)
-                        .clickable { navController.popBackStack() }
-                )
+                        Icon(
+                            painter = painterResource(R.drawable.ic_back),
+                            contentDescription = "Back",
+                            modifier = Modifier
+                                .align(Alignment.CenterStart)
+                                .size(24.dp)
+                                .clickable { navController.popBackStack() }
+                        )
 
-                TextHead("Detail Event")
-            }
+                        TextHead("Detail Event")
+                    }
 
 //            HERO IMAGE
-            Box(
-                modifier = Modifier
-                    .width(360.dp)
-                    .height(385.dp)
-                    .clip(
-                        RoundedCornerShape(
-                            topEnd = Dimens.S35,
-                            bottomEnd = Dimens.S35
-                        )
-                    )
-                    .background(gradientBlue)
-                    .padding(Dimens.S20)
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(100),
-                    color = secondary,
-                    modifier = Modifier.align(Alignment.TopEnd)
-                ) {
-                    TextSmall(
-                        "Webinar",
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
-                }
-            }
+                    Box(
+                        modifier = Modifier
+                            .width(360.dp)
+                            .height(385.dp)
+                            .clip(
+                                RoundedCornerShape(
+                                    topEnd = Dimens.S35,
+                                    bottomEnd = Dimens.S35
+                                )
+                            )
+                            .background(gradientBlue)
+                            .padding(Dimens.S20)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(100),
+                            color = secondary,
+                            modifier = Modifier.align(Alignment.TopEnd)
+                        ) {
+                            TextSmall(
+                                data.event_type.titlecase(),
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
 
 //            CONTENT
-            Column(
-                modifier = Modifier.padding(Dimens.S20),
-                verticalArrangement = Arrangement.spacedBy(Dimens.S20)
-            ) {
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(Dimens.S5)) {
-                        TextHead("Webinar AI 2025")
-
-                        Spacer(modifier = Modifier.height(Dimens.S5))
-
-                        IconWithLabel("Universitas Kuningan", R.drawable.ic_location)
-                        IconWithLabel("14 Desember 2025", R.drawable.ic_calendar)
-                        IconWithLabel("09:00 WIB", R.drawable.ic_clock)
-                    }
-
-                    Surface(
-                        shape = RoundedCornerShape(100),
-                        color = warning100,
-                        modifier = Modifier.clickable(
-                            indication = null,
-                            interactionSource = remember { MutableInteractionSource() }
-                        ) {
-                            favorite = !favorite
-                        }
+                    Column(
+                        modifier = Modifier.padding(Dimens.S20),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.S20)
                     ) {
-                        Icon(
-                            painter = painterResource(if (favorite) R.drawable.ic_start_checked else R.drawable.ic_star),
-                            contentDescription = "Favorite",
-                            tint = warning500,
-                            modifier = Modifier
-                                .padding(Dimens.S10)
-                                .size(Dimens.iconRegularSize)
-                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(Dimens.S5)) {
+                                TextHead(data.title)
+
+                                Spacer(modifier = Modifier.height(Dimens.S5))
+
+                                IconWithLabel(
+                                    if (data.is_online && data.location.isNullOrEmpty()) "Online" else data.location
+                                        ?: "Unknown", R.drawable.ic_location
+                                )
+                                IconWithLabel(dateFormat(data.start_date), R.drawable.ic_calendar)
+                                IconWithLabel(
+                                    timeFormat(data.start_time),
+                                    R.drawable.ic_clock
+                                )
+                            }
+
+                            Surface(
+                                shape = RoundedCornerShape(100),
+                                color = warning100,
+                                modifier = Modifier.clickable(
+                                    indication = null,
+                                    interactionSource = remember { MutableInteractionSource() }
+                                ) {
+                                    if (!data.rated_by_user)
+                                        showRatingDialog = true
+                                }
+                            ) {
+                                Icon(
+                                    painter = painterResource(if (data.rated_by_user) R.drawable.ic_start_checked else R.drawable.ic_star),
+                                    contentDescription = "Favorite",
+                                    tint = warning500,
+                                    modifier = Modifier
+                                        .padding(Dimens.S10)
+                                        .size(Dimens.iconRegularSize)
+                                )
+                            }
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
+                            TextHead("Pembicara:")
+
+                            data.speakers.forEach { eventSpeaker ->
+                                BaseTextSecondary("- ${eventSpeaker.name}")
+                            }
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
+                            TextHead("Deskripsi Acara:")
+
+                            BaseTextSecondary(data.description ?: "Tidak ada deskripsi acara.")
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
+                            TextHead("Keuntungan:")
+
+                            data.benefits?.forEach { benefit ->
+                                IconWithLabel(
+                                    benefit,
+                                    R.drawable.ic_check,
+                                    color = success500
+                                )
+                            }
+                        }
                     }
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
-                    TextHead("Pembicara:")
-
-                    BaseTextSecondary("1. Muhammad Ramadhan Fatra")
-                    BaseTextSecondary("2. Garin Ravindra")
-                    BaseTextSecondary("3. Beluga Van Deven")
-                }
-
-                Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
-                    TextHead("Deskripsi Acara:")
-
-                    BaseTextSecondary(
-                        "Pembahasan tren AI terbaru mulai dari generative AI, " +
-                                "machine learning, hingga implementasi AI di dunia kerja dan startup. " +
-                                "Acara ini akan membahas use case nyata, tools populer, dan insight langsung dari praktisi berpengalaman."
-                    )
-                }
-
-                Column(verticalArrangement = Arrangement.spacedBy(Dimens.S10)) {
-                    TextHead("Keuntungan:")
-
-                    IconWithLabel("E-Certificate", R.drawable.ic_check, color = success500)
-                    IconWithLabel("Koneksi", R.drawable.ic_check, color = success500)
-                    IconWithLabel("Merchandise", R.drawable.ic_check, color = success500)
-                    IconWithLabel("Doorprize", R.drawable.ic_check, color = success500)
-                }
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize(),
-            contentAlignment = Alignment.BottomCenter
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(surface),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                PrimaryButton(
-                    text = "Daftar Sekarang",
-                    onClick = { /* TODO */ },
+                Box(
                     modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = Dimens.S20, vertical = Dimens.S15)
-                )
+                        .fillMaxSize(),
+                    contentAlignment = Alignment.BottomCenter
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(surface)
+                            .padding(vertical = Dimens.S15, horizontal = Dimens.S20),
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.S10),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        PrimaryButton(
+                            enabled = !data.is_registered,
+                            text = if (data.is_registered) "Terdaftar" else "Daftar Sekarang",
+                            onClick = {
+                                if (!data.is_registered) {
+                                    showRegisterDialog = true
+                                }
+                            },
+                            modifier = Modifier
+                                .weight(2f)
+                        )
 
-                Spacer(modifier = Modifier.width(Dimens.S10))
+                        if (data.is_registered) {
+                            Surface(
+                                shape = RoundedCornerShape(100),
+                                color = error100,
+                                modifier = Modifier.clickable(
+                                    indication = null,
+                                    interactionSource = remember { MutableInteractionSource() }
+                                ) {
+                                    showUnregisterDialog = !showUnregisterDialog
+                                }
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_remove),
+                                    contentDescription = "Remove",
+                                    tint = error500,
+                                    modifier = Modifier
+                                        .padding(Dimens.S10)
+                                        .size(Dimens.iconRegularSize),
+                                )
+                            }
+                        }
 
-                Icon(
-                    painter = painterResource(R.drawable.ic_share),
-                    contentDescription = "Share",
-                    modifier = Modifier
-                        .padding(end = Dimens.S20)
-                        .size(24.dp),
-                )
+                        Surface(
+                            shape = RoundedCornerShape(100),
+                            color = secondary,
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_share),
+                                contentDescription = "Share",
+                                tint = primary,
+                                modifier = Modifier
+                                    .padding(Dimens.S10)
+                                    .size(Dimens.iconRegularSize)
+                                    .clickable(
+                                        indication = null,
+                                        interactionSource = remember { MutableInteractionSource() }
+                                    ) {
+                                        val shareText = """
+                                        🎉 Ikutan event seru, yuk!
+
+                                        📌 ${data.title}
+                                        📅 ${dateFormat(data.start_date)}
+                                        ⏰ ${timeFormat(data.start_time)}
+                                        📍 ${if (data.is_online) "Online" else data.location ?: "Lokasi belum ditentukan"}
+
+                                        Jangan sampai ketinggalan! 🚀
+                                    """.trimIndent()
+
+                                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_TEXT, shareText)
+                                        }
+
+                                        val shareIntent = Intent.createChooser(
+                                            sendIntent,
+                                            "Bagikan event"
+                                        )
+
+                                        navController.context.startActivity(shareIntent)
+                                    },
+                            )
+                        }
+                    }
+                }
             }
         }
     }

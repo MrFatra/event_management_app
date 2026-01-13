@@ -6,11 +6,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.annotation.RequiresApi
 import com.mrfatra.event_management.screens.MainScreen
-import com.mrfatra.event_management.ui.theme.Event_ManagementTheme
+import com.mrfatra.event_management.ui.themes.Event_ManagementTheme
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.mrfatra.event_management.ui.theme.background
+import com.mrfatra.event_management.ui.themes.background
 import androidx.compose.ui.graphics.toArgb
 
 class MainActivity : ComponentActivity() {

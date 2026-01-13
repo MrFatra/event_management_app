@@ -7,13 +7,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
-import com.mrfatra.event_management.ui.theme.instrumentSansBase
+import com.mrfatra.event_management.ui.themes.instrumentSansBase
 
 @Composable
 fun TextHead(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = com.mrfatra.event_management.ui.theme.text,
+    color: Color = com.mrfatra.event_management.ui.themes.text,
     style: TextStyle = instrumentSansBase,
     textAlign: TextAlign = TextAlign.Start,
 ) {

@@ -15,15 +15,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mrfatra.event_management.components.core.BaseText
-import com.mrfatra.event_management.ui.theme.Dimens
-import com.mrfatra.event_management.ui.theme.border
-import com.mrfatra.event_management.ui.theme.primary
-import com.mrfatra.event_management.ui.theme.secondary
-import com.mrfatra.event_management.ui.theme.surface
+import com.mrfatra.event_management.ui.themes.Dimens
+import com.mrfatra.event_management.ui.themes.border
+import com.mrfatra.event_management.ui.themes.primary
+import com.mrfatra.event_management.ui.themes.secondary
+import com.mrfatra.event_management.ui.themes.surface
 
 data class ChipColors(
     val background: Color = surface,
-    val border: Color = com.mrfatra.event_management.ui.theme.border,
+    val border: Color = com.mrfatra.event_management.ui.themes.border,
     val selectedBackground: Color,
     val selectedBorder: Color,
     val selectedTextColor: Color = primary,

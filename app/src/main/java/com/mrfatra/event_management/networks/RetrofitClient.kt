@@ -2,7 +2,7 @@ package com.mrfatra.event_management.networks
 
 import android.content.Context
 import com.mrfatra.event_management.BuildConfig
-import com.mrfatra.event_management.store.TokenDataStore
+import com.mrfatra.event_management.stores.TokenDataStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient

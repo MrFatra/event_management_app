@@ -1,18 +1,17 @@
 package com.mrfatra.event_management.utils
 
 import androidx.compose.ui.graphics.Color
-import com.mrfatra.event_management.ui.theme.background
-import com.mrfatra.event_management.ui.theme.error100
-import com.mrfatra.event_management.ui.theme.error500
-import com.mrfatra.event_management.ui.theme.error900
-import com.mrfatra.event_management.ui.theme.primary
-import com.mrfatra.event_management.ui.theme.secondary
-import com.mrfatra.event_management.ui.theme.success100
-import com.mrfatra.event_management.ui.theme.success500
-import com.mrfatra.event_management.ui.theme.success900
-import com.mrfatra.event_management.ui.theme.warning100
-import com.mrfatra.event_management.ui.theme.warning500
-import com.mrfatra.event_management.ui.theme.warning900
+import com.mrfatra.event_management.ui.themes.error100
+import com.mrfatra.event_management.ui.themes.error500
+import com.mrfatra.event_management.ui.themes.error900
+import com.mrfatra.event_management.ui.themes.primary
+import com.mrfatra.event_management.ui.themes.secondary
+import com.mrfatra.event_management.ui.themes.success100
+import com.mrfatra.event_management.ui.themes.success500
+import com.mrfatra.event_management.ui.themes.success900
+import com.mrfatra.event_management.ui.themes.warning100
+import com.mrfatra.event_management.ui.themes.warning500
+import com.mrfatra.event_management.ui.themes.warning900
 
 enum class RegistrationFilter(
     val label: String,

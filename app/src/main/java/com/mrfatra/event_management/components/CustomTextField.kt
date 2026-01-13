@@ -36,13 +36,13 @@ import com.mrfatra.event_management.R
 import com.mrfatra.event_management.components.core.BaseText
 import com.mrfatra.event_management.components.core.BaseTextSecondary
 import com.mrfatra.event_management.components.core.TextSmall
-import com.mrfatra.event_management.ui.theme.Dimens
-import com.mrfatra.event_management.ui.theme.background
-import com.mrfatra.event_management.ui.theme.border
-import com.mrfatra.event_management.ui.theme.error500
-import com.mrfatra.event_management.ui.theme.instrumentSansBase
-import com.mrfatra.event_management.ui.theme.text
-import com.mrfatra.event_management.ui.theme.textForeground
+import com.mrfatra.event_management.ui.themes.Dimens
+import com.mrfatra.event_management.ui.themes.background
+import com.mrfatra.event_management.ui.themes.border
+import com.mrfatra.event_management.ui.themes.error500
+import com.mrfatra.event_management.ui.themes.instrumentSansBase
+import com.mrfatra.event_management.ui.themes.text
+import com.mrfatra.event_management.ui.themes.textForeground
 
 @Composable
 fun CustomTextField(

@@ -1,4 +1,4 @@
-package com.mrfatra.event_management.store
+package com.mrfatra.event_management.stores
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit

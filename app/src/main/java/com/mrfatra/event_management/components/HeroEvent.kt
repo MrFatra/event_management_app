@@ -17,29 +17,22 @@ import com.mrfatra.event_management.R
 import com.mrfatra.event_management.components.core.BaseText
 import com.mrfatra.event_management.components.core.TextHead
 import com.mrfatra.event_management.components.core.TextSmall
-import com.mrfatra.event_management.ui.theme.Dimens
-import com.mrfatra.event_management.ui.theme.gradientBlue
-import com.mrfatra.event_management.ui.theme.secondary
-import com.mrfatra.event_management.ui.theme.surface
-import com.mrfatra.event_management.ui.theme.tertiary
+import com.mrfatra.event_management.models.event.Event
+import com.mrfatra.event_management.ui.themes.Dimens
+import com.mrfatra.event_management.ui.themes.gradientBlue
+import com.mrfatra.event_management.ui.themes.secondary
+import com.mrfatra.event_management.ui.themes.surface
+import com.mrfatra.event_management.ui.themes.tertiary
 import com.mrfatra.event_management.utils.EventFilter
 import com.mrfatra.event_management.utils.dateFormat
 import com.mrfatra.event_management.utils.timeFormat
-
-data class HeroEventProps(
-    val title: String,
-    val description: String?,
-    val type: EventFilter,
-    val location: String,
-    val date: String,
-    val time: String,
-    val onClick: () -> Unit
-)
+import com.mrfatra.event_management.utils.titlecase
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HeroEvent(
-    event: HeroEventProps,
+    event: Event,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -63,7 +56,7 @@ fun HeroEvent(
                     shape = RoundedCornerShape(100),
                     color = secondary,
                 ) {
-                    TextSmall(event.type.label)
+                    TextSmall(event.event_type.titlecase())
                 }
             }
 
@@ -76,14 +69,30 @@ fun HeroEvent(
                 BaseText(event.description ?: "", color = tertiary)
 
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.S5)) {
-                    IconWithLabel(event.location, R.drawable.ic_location, color = tertiary)
+                    IconWithLabel(
+                        if (event.is_online && event.location.isNullOrEmpty()) "Online" else event.location
+                            ?: "Unknown", R.drawable.ic_location, color = tertiary
+                    )
 
-                    IconWithLabel(dateFormat(event.date), R.drawable.ic_calendar, color = tertiary)
+                    IconWithLabel(
+                        dateFormat(event.start_date),
+                        R.drawable.ic_calendar,
+                        color = tertiary
+                    )
 
-                    IconWithLabel(timeFormat(event.time), R.drawable.ic_clock, color = tertiary)
+                    IconWithLabel(
+                        timeFormat(event.start_time),
+                        R.drawable.ic_clock,
+                        color = tertiary
+                    )
                 }
 
-                PrimaryButton(text = "Daftar", onClick = event.onClick, modifier = Modifier.width(Dimens.buttonWidth))
+                PrimaryButton(
+                    enabled = !event.is_registered,
+                    text = if (event.is_registered) "Terdaftar" else "Daftar",
+                    onClick = onClick,
+                    modifier = Modifier.width(Dimens.buttonWidth)
+                )
             }
         }
     }

@@ -27,9 +27,9 @@ import com.mrfatra.event_management.components.core.BaseTextSecondary
 import com.mrfatra.event_management.components.core.TextHead
 import com.mrfatra.event_management.components.core.TextTitle
 import com.mrfatra.event_management.models.event.Event
-import com.mrfatra.event_management.ui.theme.Dimens
-import com.mrfatra.event_management.ui.theme.primary
-import com.mrfatra.event_management.ui.theme.surface
+import com.mrfatra.event_management.ui.themes.Dimens
+import com.mrfatra.event_management.ui.themes.primary
+import com.mrfatra.event_management.ui.themes.surface
 import com.mrfatra.event_management.utils.formatIDR
 import com.mrfatra.event_management.utils.timeFormat
 import com.mrfatra.event_management.utils.titlecase

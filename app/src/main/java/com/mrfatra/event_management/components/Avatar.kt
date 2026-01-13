@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.mrfatra.event_management.ui.theme.primary
+import com.mrfatra.event_management.ui.themes.primary
 
 @Composable
 fun InitialAvatar(

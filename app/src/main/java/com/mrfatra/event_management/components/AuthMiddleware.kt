@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.mrfatra.event_management.routes.Route
-import com.mrfatra.event_management.store.TokenDataStore
+import com.mrfatra.event_management.stores.TokenDataStore
 
 /**
  * AuthMiddleware handles route protection.

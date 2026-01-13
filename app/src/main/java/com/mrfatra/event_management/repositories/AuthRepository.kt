@@ -5,7 +5,7 @@ import android.util.Log
 import com.mrfatra.event_management.models.login.LoginRequest
 import com.mrfatra.event_management.models.login.LoginResponse
 import com.mrfatra.event_management.networks.RetrofitClient
-import com.mrfatra.event_management.store.TokenDataStore
+import com.mrfatra.event_management.stores.TokenDataStore
 import com.mrfatra.event_management.utils.Resource
 import com.google.gson.Gson
 import com.mrfatra.event_management.models.BaseErrorResponse

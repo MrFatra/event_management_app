@@ -19,10 +19,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import com.mrfatra.event_management.components.core.BaseText
 import com.mrfatra.event_management.components.core.TextTitle
-import com.mrfatra.event_management.ui.theme.Dimens
-import com.mrfatra.event_management.ui.theme.border
-import com.mrfatra.event_management.ui.theme.primary
-import com.mrfatra.event_management.ui.theme.surface
+import com.mrfatra.event_management.ui.themes.Dimens
+import com.mrfatra.event_management.ui.themes.border
+import com.mrfatra.event_management.ui.themes.primary
+import com.mrfatra.event_management.ui.themes.surface
 
 @Composable
 fun ConfirmDialog(

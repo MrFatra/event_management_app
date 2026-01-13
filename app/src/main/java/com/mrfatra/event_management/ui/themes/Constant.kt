@@ -1,4 +1,4 @@
-package com.mrfatra.event_management.ui.theme
+package com.mrfatra.event_management.ui.themes
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush

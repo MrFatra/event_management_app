@@ -14,7 +14,12 @@ data class Event(
     val meeting_link: String?,
     val price: Int,
     val poster: String?,
+    val benefits: List<String>?,
     val average_ratings: Int?,
     val ratings_count: Int?,
+    val rated_by_user: Boolean,
+    val is_registered: Boolean,
     val category: EventCategory,
+    val speakers: List<EventSpeaker>,
+    val ratings: List<EventRating>
 )
