@@ -1,6 +1,7 @@
 package com.mrfatra.event_management.networks
 
 import com.mrfatra.event_management.models.BaseResponse
+import com.mrfatra.event_management.models.Paginated
 import com.mrfatra.event_management.models.User
 import com.mrfatra.event_management.models.event.Event
 import com.mrfatra.event_management.models.event.EventListResponse
@@ -10,6 +11,7 @@ import com.mrfatra.event_management.models.rating.EventRatingRequest
 import com.mrfatra.event_management.models.rating.EventRatingResponse
 import com.mrfatra.event_management.models.register.RegisterRequest
 import com.mrfatra.event_management.models.register.RegisterResponse
+import com.mrfatra.event_management.models.registration.Registration
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -19,7 +21,9 @@ import retrofit2.http.Query
 
 interface ApiService {
     @GET("events")
-    suspend fun getEvents(): Response<BaseResponse<EventListResponse>>
+    suspend fun getEvents(
+        @Query("cursor") cursor: String? = null
+    ): Response<BaseResponse<EventListResponse>>
 
     @GET("events/{id}")
     suspend fun getEventById(
@@ -42,7 +46,16 @@ interface ApiService {
     ): Response<BaseResponse<EventRatingResponse>>
 
     @GET("events")
-    suspend fun getEventsByQuery(@Query("event_type") eventType: String): Response<BaseResponse<EventListResponse>>
+    suspend fun getEventsByQuery(
+        @Query("event_type") eventType: String,
+        @Query("cursor") cursor: String? = null
+    ): Response<BaseResponse<EventListResponse>>
+
+    @GET("registrations")
+    suspend fun getRegistrationsByQuery(
+        @Query("status") status: String,
+        @Query("cursor") cursor: String? = null
+    ): Response<BaseResponse<Paginated<Registration>>>
 
     @POST("auth/login")
     suspend fun login(@Body request: LoginRequest): Response<BaseResponse<LoginResponse>>

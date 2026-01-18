@@ -11,9 +11,9 @@ class EventRepository(context: Context) {
 
     private val apiService = RetrofitClient(context).apiService
 
-    suspend fun getEvents(): Resource<EventListResponse> {
+    suspend fun getEvents(cursor: String? = null): Resource<EventListResponse> {
         return try {
-            val response = apiService.getEvents()
+            val response = apiService.getEvents(cursor)
 
             if (response.isSuccessful) {
                 val body = response.body()
@@ -31,9 +31,9 @@ class EventRepository(context: Context) {
         }
     }
 
-    suspend fun getEventsByQuery(eventType: EventFilter): Resource<EventListResponse> {
+    suspend fun getEventsByQuery(eventType: EventFilter, cursor: String? = null): Resource<EventListResponse> {
         return try {
-            val response = apiService.getEventsByQuery(eventType.apiValue)
+            val response = apiService.getEventsByQuery(eventType.apiValue, cursor)
             if (response.isSuccessful) {
                 val body = response.body()
 

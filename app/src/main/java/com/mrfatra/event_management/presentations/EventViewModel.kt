@@ -42,15 +42,19 @@ class EventViewModel(
 
     val filteredState: StateFlow<Resource<EventListResponse>> = _filteredState
 
+    private var nextCursor: String? = null
+    var isLoadingMore = false
+
+
 //    init {
 //        loadEvents()
 //    }
 
-    fun loadEvents() {
+    fun loadEvents(cursor: String? = null) {
         viewModelScope.launch {
             try {
                 _state.value = Resource.Loading
-                val result = repository.getEvents()
+                val result = repository.getEvents(cursor)
                 _state.value = result
             } catch (e: Exception) {
                 _state.value = Resource.Error(e.message ?: "Unknown Error")
@@ -58,15 +62,53 @@ class EventViewModel(
         }
     }
 
-    fun loadEventsByQuery(eventType: EventFilter) {
+    fun loadEventsByQuery(eventType: EventFilter, reset: Boolean = false) {
+        if (isLoadingMore) return
+
         viewModelScope.launch {
             try {
-                _filteredState.value = Resource.Loading
-                val result = repository.getEventsByQuery(eventType)
-                _filteredState.value = result
+                if (reset) {
+                    _filteredState.value = Resource.Loading
+                    nextCursor = null
+                } else {
+                    isLoadingMore = true
+                }
+
+                val result = repository.getEventsByQuery(eventType, cursor = nextCursor)
+
+                if (result is Resource.Success) {
+                    val newData = result.data.events.data
+
+                    // Update cursor untuk halaman berikutnya
+                    nextCursor = result.data.events.next_cursor
+
+                    _filteredState.value = if (!reset && _filteredState.value is Resource.Success) {
+                        val oldData = (_filteredState.value as Resource.Success).data
+                        Resource.Success(
+                            oldData.copy(
+                                events = oldData.events.copy(
+                                    data = oldData.events.data + newData,
+                                    next_cursor = nextCursor
+                                )
+                            )
+                        )
+                    } else {
+                        result
+                    }
+                } else {
+                    _filteredState.value = result
+                }
             } catch (e: Exception) {
                 _filteredState.value = Resource.Error(e.message ?: "Unknown Error")
+            } finally {
+                isLoadingMore = false
             }
+        }
+    }
+
+    fun loadNextPage(eventType: EventFilter) {
+        if (nextCursor != null && !isLoadingMore) {
+            loadEventsByQuery(eventType, reset = false)
         }
     }
 

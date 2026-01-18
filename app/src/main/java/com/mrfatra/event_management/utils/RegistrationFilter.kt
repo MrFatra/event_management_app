@@ -23,8 +23,8 @@ enum class RegistrationFilter(
     ALL("Semua", null, background = secondary, textColor = primary, border = primary),
     PENDING("Menunggu", "pending", background = warning100, textColor = warning900, border = warning500),
     REGISTERED("Terdaftar", "registered", background = secondary, textColor = primary, border = primary),
-    ATTENDED("Diikuti", "attended", background = success100, textColor = success900, border = success500),
-    CANCELLED("Dibatalkan", "cancelled", background = error100, textColor = error900, border = error500);
+    ATTENDED("Diikuti", "attended", background = success100, textColor = success900, border = success500);
+//    CANCELLED("Dibatalkan", "cancelled", background = error100, textColor = error900, border = error500);
 
     companion object {
         fun fromApi(value: String?): RegistrationFilter {

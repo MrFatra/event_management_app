@@ -1,5 +1,7 @@
 package com.mrfatra.event_management.models.event
 
+import com.mrfatra.event_management.models.registration.Registration
+
 data class Event(
     val id: Int,
     val title: String,
@@ -19,6 +21,8 @@ data class Event(
     val ratings_count: Int?,
     val rated_by_user: Boolean,
     val is_registered: Boolean,
+    val payable: Boolean,
+    val registration: Registration?,
     val category: EventCategory,
     val speakers: List<EventSpeaker>,
     val ratings: List<EventRating>

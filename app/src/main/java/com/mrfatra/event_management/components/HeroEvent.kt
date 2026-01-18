@@ -3,6 +3,7 @@ package com.mrfatra.event_management.components
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -38,7 +39,8 @@ fun HeroEvent(
     Card(
         modifier = modifier
             .width(360.dp)
-            .height(385.dp),
+            .height(385.dp)
+            .clickable { onClick() },
         shape = RoundedCornerShape(topStart = Dimens.S35, bottomStart = Dimens.S35),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         elevation = CardDefaults.cardElevation(0.dp)

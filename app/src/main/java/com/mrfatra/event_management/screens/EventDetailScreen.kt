@@ -1,5 +1,6 @@
 package com.mrfatra.event_management.screens
 
+import TicketDialogCard
 import android.content.Intent
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -33,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -49,6 +51,8 @@ import com.mrfatra.event_management.components.core.TextSmall
 import com.mrfatra.event_management.models.rating.EventRatingRequest
 import com.mrfatra.event_management.presentations.EventViewModel
 import com.mrfatra.event_management.presentations.RatingViewModel
+import com.mrfatra.event_management.routes.Route
+import com.mrfatra.event_management.stores.TokenDataStore
 import com.mrfatra.event_management.ui.themes.Dimens
 import com.mrfatra.event_management.ui.themes.error100
 import com.mrfatra.event_management.ui.themes.error500
@@ -72,6 +76,10 @@ fun EventDetailScreen(
     eventViewModel: EventViewModel = viewModel(factory = EventViewModel.Factory),
     ratingViewModel: RatingViewModel = viewModel(factory = RatingViewModel.Factory),
 ) {
+    val context = LocalContext.current
+    val tokenDataStore = remember { TokenDataStore(context) }
+    val token by tokenDataStore.token.collectAsState(initial = null)
+
     val event by eventViewModel.event.collectAsState()
 
     val registerState by eventViewModel.registerEvent.collectAsState()
@@ -87,6 +95,17 @@ fun EventDetailScreen(
     var showSuccessRegisterDialog by remember { mutableStateOf(false) }
     var showSuccessUnregisterDialog by remember { mutableStateOf(false) }
     var showSuccessRatingDialog by remember { mutableStateOf(false) }
+    var showLoginRequiredDialog by remember { mutableStateOf(false) }
+    var showTicketDialog by remember { mutableStateOf(false) }
+
+    // Middleware function
+    val checkAuthThenAction = { action: () -> Unit ->
+        if (token != null) {
+            action()
+        } else {
+            showLoginRequiredDialog = true
+        }
+    }
 
     LaunchedEffect(id) {
         eventViewModel.loadEventById(id)
@@ -113,6 +132,21 @@ fun EventDetailScreen(
         }
     }
 
+    if (showLoginRequiredDialog) {
+        ConfirmDialog(
+            show = true,
+            title = "Login Diperlukan",
+            message = "Silakan login terlebih dahulu untuk melakukan aksi ini.",
+            confirmText = "Login Sekarang",
+            dismissText = "Batal",
+            onConfirm = {
+                showLoginRequiredDialog = false
+                navController.navigate(Route.LOGIN)
+            },
+            onDismiss = { showLoginRequiredDialog = false }
+        )
+    }
+
     if (showRatingDialog) {
         RatingDialog(
             loading = ratingState is Resource.Loading,
@@ -135,7 +169,6 @@ fun EventDetailScreen(
             dismissText = "Batal",
             onDismiss = { showUnregisterDialog = false },
             onConfirm = {
-//                TODO HANDLE UNREGISTER HERE
                 eventViewModel.unregisterToEvent(id)
                 showUnregisterDialog = false
             },
@@ -164,7 +197,6 @@ fun EventDetailScreen(
             dismissText = "Batal",
             onDismiss = { showRegisterDialog = false },
             onConfirm = {
-//                TODO HANDLE REGISTER HERE
                 eventViewModel.registerToEvent(id)
                 showRegisterDialog = false
             },
@@ -227,6 +259,14 @@ fun EventDetailScreen(
 
             is Resource.Success -> {
                 val data = resource.data
+
+                if (showTicketDialog) {
+                    TicketDialogCard(
+                        show = true,
+                        ticketCode = data.registration?.payment?.order_id ?: "-",
+                        onDismiss = { showTicketDialog = false }
+                    )
+                }
 
                 Column(
                     modifier = Modifier
@@ -315,8 +355,11 @@ fun EventDetailScreen(
                                     indication = null,
                                     interactionSource = remember { MutableInteractionSource() }
                                 ) {
-                                    if (!data.rated_by_user)
-                                        showRatingDialog = true
+                                    if (!data.rated_by_user) {
+                                        checkAuthThenAction {
+                                            showRatingDialog = true
+                                        }
+                                    }
                                 }
                             ) {
                                 Icon(
@@ -372,18 +415,29 @@ fun EventDetailScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         PrimaryButton(
-                            enabled = !data.is_registered,
-                            text = if (data.is_registered) "Terdaftar" else "Daftar Sekarang",
+                            text = if (data.payable) {
+                                "Bayar Sekarang"
+                            } else if (data.is_registered) {
+                                "Lihat Tiket"
+                            } else {
+                                "Daftar Sekarang"
+                            },
                             onClick = {
-                                if (!data.is_registered) {
-                                    showRegisterDialog = true
+                                if (data.payable) {
+//                                    TODO Handle payment integration (snap)
+                                } else if (data.is_registered) {
+                                    showTicketDialog = true
+                                } else {
+                                    checkAuthThenAction {
+                                        showRegisterDialog = true
+                                    }
                                 }
                             },
                             modifier = Modifier
                                 .weight(2f)
                         )
 
-                        if (data.is_registered) {
+                        if (data.is_registered || data.payable) {
                             Surface(
                                 shape = RoundedCornerShape(100),
                                 color = error100,
