@@ -82,14 +82,6 @@ fun TicketScreen(
                         .padding(Dimens.S20),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_back),
-                        contentDescription = "Back",
-                        modifier = Modifier
-                            .align(Alignment.CenterStart)
-                            .size(24.dp)
-                            .clickable { navController.popBackStack() })
-
                     TextHead("Tiket Anda")
                 }
             }

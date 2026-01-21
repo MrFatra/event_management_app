@@ -15,6 +15,7 @@ import com.mrfatra.event_management.screens.AuthScreen
 import com.mrfatra.event_management.screens.EventDetailScreen
 import com.mrfatra.event_management.screens.ExploreScreen
 import com.mrfatra.event_management.screens.HomeScreen
+import com.mrfatra.event_management.screens.ProfileScreen
 import com.mrfatra.event_management.screens.TicketScreen
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -22,108 +23,76 @@ import com.mrfatra.event_management.screens.TicketScreen
 fun AppNavGraph(
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    startDestination: String) {
+    startDestination: String
+) {
     NavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = modifier
     ) {
+
         composable(
-            Route.HOME,
-            exitTransition = {
-                slideOutOfContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Left,
-                    animationSpec = tween(500)
-                )
-            },
-            popEnterTransition = {
-                slideIntoContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Right,
-                    animationSpec = tween(500)
-                )
-            }
+            route = Route.HOME,
+            enterTransition = { enterSlide() },
+            exitTransition = { exitSlide() },
+            popEnterTransition = { popEnterSlide() },
+            popExitTransition = { popExitSlide() }
         ) {
             HomeScreen(navController)
         }
 
         composable(
-            Route.EXPLORE,
-            enterTransition = {
-                slideIntoContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Left,
-                    animationSpec = tween(500)
-                )
-            },
-            popExitTransition = {
-                slideOutOfContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Right,
-                    animationSpec = tween(500)
-                )
-            }
+            route = Route.EXPLORE,
+            enterTransition = { enterSlide() },
+            exitTransition = { exitSlide() },
+            popEnterTransition = { popEnterSlide() },
+            popExitTransition = { popExitSlide() }
         ) {
             ExploreScreen(navController)
         }
 
         composable(
-            Route.EVENT_DETAIL_WITH_ID,
+            route = Route.EVENT_DETAIL_WITH_ID,
             arguments = listOf(navArgument("id") { type = NavType.StringType }),
-            enterTransition = {
-                slideIntoContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Left,
-                    animationSpec = tween(500)
-                )
-            },
-            popExitTransition = {
-                slideOutOfContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Right,
-                    animationSpec = tween(500)
-                )
-            }
+            enterTransition = { enterSlide() },
+            exitTransition = { exitSlide() },
+            popEnterTransition = { popEnterSlide() },
+            popExitTransition = { popExitSlide() }
         ) { backStackEntry ->
             val eventId = backStackEntry.arguments?.getString("id")
-
             if (eventId != null) {
-                EventDetailScreen(
-                    id = eventId,
-                    navController
-                )
+                EventDetailScreen(eventId, navController)
             } else {
                 navController.popBackStack()
             }
         }
 
         composable(
-            Route.TICKET,
-            enterTransition = {
-                slideIntoContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Left,
-                    animationSpec = tween(500)
-                )
-            },
-            popExitTransition = {
-                slideOutOfContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Right,
-                    animationSpec = tween(500)
-                )
-            }
+            route = Route.TICKET,
+            enterTransition = { enterSlide() },
+            exitTransition = { exitSlide() },
+            popEnterTransition = { popEnterSlide() },
+            popExitTransition = { popExitSlide() }
         ) {
             TicketScreen(navController)
         }
 
         composable(
-            Route.LOGIN,
-            enterTransition = {
-                slideIntoContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Left,
-                    animationSpec = tween(500)
-                )
-            },
-            popExitTransition = {
-                slideOutOfContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Right,
-                    animationSpec = tween(500)
-                )
-            }
+            route = Route.PROFILE,
+            enterTransition = { enterSlide() },
+            exitTransition = { exitSlide() },
+            popEnterTransition = { popEnterSlide() },
+            popExitTransition = { popExitSlide() }
+        ) {
+            ProfileScreen(navController)
+        }
+
+        composable(
+            route = Route.LOGIN,
+            enterTransition = { enterSlide() },
+            exitTransition = { exitSlide() },
+            popEnterTransition = { popEnterSlide() },
+            popExitTransition = { popExitSlide() }
         ) {
             AuthScreen(navController)
         }

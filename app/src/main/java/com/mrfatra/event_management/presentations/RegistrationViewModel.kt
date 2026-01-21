@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.mrfatra.event_management.models.Paginated
+import com.mrfatra.event_management.models.registration.CountRegistrationResponse
 import com.mrfatra.event_management.models.registration.Registration
 import com.mrfatra.event_management.repositories.RegistrationRepository
 import com.mrfatra.event_management.utils.Resource
@@ -27,9 +28,13 @@ class RegistrationViewModel(
     val registrationsList: StateFlow<List<Registration>> = _registrationsList.asStateFlow()
 
     private var nextCursor: String? = null
-    
+
     private val _isLoadingMore = MutableStateFlow(false)
     val isLoadingMore: StateFlow<Boolean> = _isLoadingMore.asStateFlow()
+
+    private val _counts = MutableStateFlow<Resource<CountRegistrationResponse>>(Resource.Idle)
+
+    val counts: StateFlow<Resource<CountRegistrationResponse>> = _counts
 
     fun loadRegistrations(filter: RegistrationFilter, isRefresh: Boolean = true) {
         if (isRefresh) {
@@ -55,7 +60,8 @@ class RegistrationViewModel(
 
                 if (result is Resource.Success) {
                     val paginated = result.data
-                    _registrationsList.value = if (isRefresh) paginated.data else _registrationsList.value + paginated.data
+                    _registrationsList.value =
+                        if (isRefresh) paginated.data else _registrationsList.value + paginated.data
                     nextCursor = extractCursor(paginated.next_cursor)
                     _state.value = result
                 } else if (result is Resource.Error) {
@@ -75,6 +81,22 @@ class RegistrationViewModel(
             Uri.parse(url).getQueryParameter("cursor")
         } catch (e: Exception) {
             null
+        }
+    }
+
+    fun countRegistrations() {
+        viewModelScope.launch {
+            try {
+                val result = repository.countRegistratins()
+
+                if (result is Resource.Success) {
+                    _counts.value = result
+                } else if (result is Resource.Error) {
+                    _counts.value = result
+                }
+            } catch (e: Exception) {
+                _counts.value = Resource.Error(e.message ?: "Unknown Error")
+            }
         }
     }
 

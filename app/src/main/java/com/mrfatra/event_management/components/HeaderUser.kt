@@ -29,6 +29,7 @@ import com.mrfatra.event_management.components.core.TextHead
 import com.mrfatra.event_management.routes.Route
 import com.mrfatra.event_management.ui.themes.Dimens
 import com.mrfatra.event_management.ui.themes.error100
+import com.mrfatra.event_management.ui.themes.error500
 import com.mrfatra.event_management.ui.themes.error900
 import com.mrfatra.event_management.ui.themes.primary
 import com.mrfatra.event_management.ui.themes.secondary
@@ -51,6 +52,7 @@ fun HeaderUser(
             "Apakah Anda yakin ingin logout?",
             shouldShowDialog,
             dismissText = "Tidak",
+            confirmButtonColor = error500,
             onConfirm = logoutAction,
             onDismiss = { shouldShowDialog = false },
             loading = loading,

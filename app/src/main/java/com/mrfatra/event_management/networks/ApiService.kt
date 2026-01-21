@@ -13,6 +13,7 @@ import com.mrfatra.event_management.models.rating.EventRatingRequest
 import com.mrfatra.event_management.models.rating.EventRatingResponse
 import com.mrfatra.event_management.models.register.RegisterRequest
 import com.mrfatra.event_management.models.register.RegisterResponse
+import com.mrfatra.event_management.models.registration.CountRegistrationResponse
 import com.mrfatra.event_management.models.registration.Registration
 import retrofit2.Response
 import retrofit2.http.Body
@@ -26,6 +27,9 @@ interface ApiService {
     suspend fun getEvents(
         @Query("cursor") cursor: String? = null
     ): Response<BaseResponse<EventListResponse>>
+
+    @GET("registrations/counts")
+    suspend fun countRegistrations(): Response<BaseResponse<CountRegistrationResponse>>
 
     @GET("events/{id}")
     suspend fun getEventById(

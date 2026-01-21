@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.sp
 import com.mrfatra.event_management.ui.themes.textForeground
 
 @Composable
-fun BaseTextSecondary(text: String, fontWeight: FontWeight = FontWeight.SemiBold, fontSize: TextUnit = 10.sp) {
+fun BaseTextSecondary(text: String, fontWeight: FontWeight = FontWeight.SemiBold, fontSize: TextUnit = 12.sp) {
     BaseText(
         text = text,
         color = textForeground,

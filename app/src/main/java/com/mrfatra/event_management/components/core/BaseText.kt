@@ -15,7 +15,7 @@ import com.mrfatra.event_management.ui.themes.instrumentSansBase
 fun BaseText(
     text: String,
     modifier: Modifier = Modifier,
-    fontSize: TextUnit = 10.sp,
+    fontSize: TextUnit = 12.sp,
     color: Color = com.mrfatra.event_management.ui.themes.text,
     fontWeight: FontWeight = FontWeight.SemiBold,
     textAlign: TextAlign = TextAlign.Start,
