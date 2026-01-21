@@ -7,6 +7,8 @@ import com.mrfatra.event_management.models.event.Event
 import com.mrfatra.event_management.models.event.EventListResponse
 import com.mrfatra.event_management.models.login.LoginRequest
 import com.mrfatra.event_management.models.login.LoginResponse
+import com.mrfatra.event_management.models.payment.PaymentRequest
+import com.mrfatra.event_management.models.payment.PaymentResponse
 import com.mrfatra.event_management.models.rating.EventRatingRequest
 import com.mrfatra.event_management.models.rating.EventRatingResponse
 import com.mrfatra.event_management.models.register.RegisterRequest
@@ -34,6 +36,11 @@ interface ApiService {
     suspend fun registerEvent(
         @Path("id") eventId: String
     ): Response<BaseResponse<Event>>
+
+    @POST("payments")
+    suspend fun payment(
+        @Body request: PaymentRequest
+    ): Response<BaseResponse<PaymentResponse>>
 
     @POST("events/{id}/unregister")
     suspend fun unregisterEvent(

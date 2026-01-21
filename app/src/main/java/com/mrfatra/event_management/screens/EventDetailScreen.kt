@@ -2,6 +2,7 @@ package com.mrfatra.event_management.screens
 
 import TicketDialogCard
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
@@ -48,8 +49,10 @@ import com.mrfatra.event_management.components.core.BaseText
 import com.mrfatra.event_management.components.core.BaseTextSecondary
 import com.mrfatra.event_management.components.core.TextHead
 import com.mrfatra.event_management.components.core.TextSmall
+import com.mrfatra.event_management.models.payment.PaymentResponse
 import com.mrfatra.event_management.models.rating.EventRatingRequest
 import com.mrfatra.event_management.presentations.EventViewModel
+import com.mrfatra.event_management.presentations.PaymentViewModel
 import com.mrfatra.event_management.presentations.RatingViewModel
 import com.mrfatra.event_management.routes.Route
 import com.mrfatra.event_management.stores.TokenDataStore
@@ -67,6 +70,7 @@ import com.mrfatra.event_management.utils.Resource
 import com.mrfatra.event_management.utils.dateFormat
 import com.mrfatra.event_management.utils.timeFormat
 import com.mrfatra.event_management.utils.titlecase
+import androidx.core.net.toUri
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -75,12 +79,15 @@ fun EventDetailScreen(
     navController: NavController,
     eventViewModel: EventViewModel = viewModel(factory = EventViewModel.Factory),
     ratingViewModel: RatingViewModel = viewModel(factory = RatingViewModel.Factory),
+    paymentViewModel: PaymentViewModel = viewModel(factory = PaymentViewModel .Factory),
 ) {
     val context = LocalContext.current
     val tokenDataStore = remember { TokenDataStore(context) }
     val token by tokenDataStore.token.collectAsState(initial = null)
 
     val event by eventViewModel.event.collectAsState()
+
+    val paymentState by paymentViewModel.paymentState.collectAsState()
 
     val registerState by eventViewModel.registerEvent.collectAsState()
     val unregisterState by eventViewModel.unregisterEvent.collectAsState()
@@ -129,6 +136,15 @@ fun EventDetailScreen(
         if (ratingState is Resource.Success) {
             showRatingDialog = false
             eventViewModel.loadEventById(id)
+        }
+    }
+
+    LaunchedEffect(paymentState) {
+        if (paymentState is Resource.Success) {
+            val url = "https://app.sandbox.midtrans.com/snap/v2/vtweb/${(paymentState as Resource.Success<PaymentResponse>).data.snap_token}"
+            val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+            context.startActivity(intent)
+            paymentViewModel.resetPaymentState()
         }
     }
 
@@ -415,6 +431,7 @@ fun EventDetailScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         PrimaryButton(
+                            isLoading = paymentState is Resource.Loading,
                             text = if (data.payable) {
                                 "Bayar Sekarang"
                             } else if (data.is_registered) {
@@ -425,6 +442,7 @@ fun EventDetailScreen(
                             onClick = {
                                 if (data.payable) {
 //                                    TODO Handle payment integration (snap)
+                                    paymentViewModel.getPaymentToken(data.registration?.id.toString())
                                 } else if (data.is_registered) {
                                     showTicketDialog = true
                                 } else {
