@@ -31,7 +31,7 @@ class RetrofitClient(context: Context) {
     private val retrofit: Retrofit by lazy {
         Retrofit.Builder()
             .client(okHttpClient)
-            .baseUrl(BuildConfig.dev)
+            .baseUrl(BuildConfig.staging)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }

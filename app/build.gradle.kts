@@ -12,8 +12,9 @@ android {
 
     defaultConfig {
         buildConfigField("String", "dev", "\"http://10.0.2.2:8000/api/\"")
-        buildConfigField("String", "prod", "\"https://postaxially-united-gabriella.ngrok-free.dev/api/\"")
-        
+        buildConfigField("String", "prod", "\"https://34.101.66.192/api/\"")
+        buildConfigField("String", "staging", "\"https://postaxially-united-gabriella.ngrok-free.dev/api/\"")
+
         applicationId = "com.mrfatra.event_management"
         minSdk = 24
         targetSdk = 36

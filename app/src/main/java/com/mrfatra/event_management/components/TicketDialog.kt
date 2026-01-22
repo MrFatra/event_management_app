@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mrfatra.event_management.components.core.BaseText
@@ -65,7 +66,10 @@ fun TicketDialogCard(
                     }
                 }
 
-                BaseTextSecondary(text = "Ketuk overlay atau tekan tombol kembali untuk menutup")
+                BaseTextSecondary(
+                    text = "Ketuk overlay atau tekan tombol kembali untuk menutup",
+                    textAlign = TextAlign.Center
+                )
             }
         },
         confirmButton = {}
